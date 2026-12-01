@@ -2,7 +2,7 @@
 
 :root {
   --bg: #f4f4f7;
-  --gradient: linear-gradient(90deg, #cb7c7c 0%, #ba0e0e 50%, #981a1a 100%);
+  --gradient: linear-gradient(120deg, #d98c8c 0%, #b70d0d 45%, #7a0f0f 100%);
   --text: #d8d8d8;
   --text-soft: rgba(216, 216, 216, 0.75);
   --accent: #d9541f;
@@ -141,6 +141,7 @@ body.page-platform {
   padding: 30px 20px 50px;
   position: relative;
   z-index: 1;
+  background: var(--gradient);
 }
 
 .platform-inner { position: relative; z-index: 3; width: 100%; }
