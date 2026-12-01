@@ -32,8 +32,11 @@ body {
   color: var(--text);
 }
 
-/* Платформа длиннее главного окна — разрешаем вертикальную прокрутку */
-body.page-platform { align-items: flex-start; }
+/* Второе окно: тот же красный фон, но без карточки — данные прямо на странице */
+body.page-platform {
+  align-items: flex-start;
+  background: var(--gradient);
+}
 
 .character-card {
   position: relative;
@@ -131,11 +134,13 @@ body.page-platform { align-items: flex-start; }
 
 /* ---------------- Интерактивная платформа ---------------- */
 
-.platform-card {
-  height: auto;
-  min-height: 600px;
-  align-items: stretch;
-  padding: 34px 40px 40px;
+.platform-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 20px 50px;
+  position: relative;
+  z-index: 1;
 }
 
 .platform-inner { position: relative; z-index: 3; width: 100%; }
@@ -231,7 +236,7 @@ body.page-platform { align-items: flex-start; }
   .action-button { align-self: center; margin-top: 20px; }
   .bottom-text { position: relative; right: auto; bottom: auto; margin-top: 20px; font-size: 14px; }
 
-  .platform-card { padding: 24px 20px 28px; }
+  .platform-page { padding: 24px 14px 32px; }
   .hero { flex-direction: column; text-align: center; }
   .hero .project-name { font-size: 28px; }
   .greeting { max-width: 100%; }
@@ -240,5 +245,5 @@ body.page-platform { align-items: flex-start; }
 
 @media (max-width: 360px) {
   .cards { grid-template-columns: 1fr; }
-  .platform-card { padding: 18px 14px 22px; }
+  .platform-page { padding: 18px 12px 24px; }
 }
