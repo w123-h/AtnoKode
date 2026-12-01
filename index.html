@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЭтноКод — интерактивная платформа</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+    <!-- ГЛАВНОЕ ОКНО -->
+    <div id="start-screen">
+        <div class="character-card">
+            <img src="Элик.png" alt="Элик" class="character-image">
+
+            <div class="card-content">
+                <div class="top-bar">
+                    <div style="display: flex; align-items: center;">
+                        <span class="stars">✦✦✦✦✦</span>
+                    </div>
+                </div>
+
+                <h1 class="project-name">Путешествие по удмуртии</h1>
+                <h2 class="character-subname">Вместе с Эликом</h2>
+
+                <button class="action-button" id="start-btn" type="button">НАЧАТЬ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВНАЯ ПЛАТФОРМА -->
+    <div id="platform-screen" hidden>
+        <div class="platform-page">
+            <header class="hero">
+                    <img src="Элик.png" alt="Элик — подросток-проводник квеста" class="character-image platform-avatar">
+                    <div>
+                        <div class="top-bar">
+                            <span class="stars">✦✦✦✦✦</span>
+                        </div>
+                        <h1 class="project-name">ЭтноКод</h1>
+                        <h2 class="character-subname">Путешествие по Удмурдии вместе с Эликом</h2>
+                        <p id="greeting" class="greeting">Загрузка…</p>
+                    </div>
+                    <button class="action-button" id="menu-btn" type="button">В меню</button>
+                </header>
+
+                <section class="progress-wrap" aria-label="Прогресс прохождения">
+                    <p>Пройдено шагов: <strong id="progress-text">0 / 0</strong></p>
+                    <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </section>
+
+                <main id="app">
+                    <section class="section" aria-labelledby="cards-title">
+                        <h2 class="section-title" id="cards-title">1. Карточки народов</h2>
+                        <p class="hint">Открой все карточки — это первый шаг квеста.</p>
+                        <div id="cards" class="cards"></div>
+                    </section>
+
+                    <section class="section" aria-labelledby="quiz-title">
+                        <h2 class="section-title" id="quiz-title">2. Тест</h2>
+                        <div id="quiz" class="quiz"></div>
+                    </section>
+
+                    <section class="section" aria-labelledby="game-title">
+                        <h2 class="section-title" id="game-title">3. Мини-игра «Собери факты»</h2>
+                        <p class="hint">Нажми на кнопку и выбери правильный вариант.</p>
+                        <div id="game" class="game"></div>
+                    </section>
+
+                    <section class="section" aria-labelledby="map-title">
+                        <h2 class="section-title" id="map-title">4. Карта народов</h2>
+                        <ul id="map" class="map"></ul>
+                    </section>
+
+                    <section class="reset-wrap">
+                        <button id="reset-btn" type="button" class="btn btn-danger">Начать заново</button>
+                    </section>
+
+                    <section id="finish" class="finish" hidden aria-live="polite">
+                        <h2>🎉 Квест пройден!</h2>
+                        <p>Ты познакомился с культурами народов Удмуртии вместе с Эликом.</p>
+                    </section>
+                </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
