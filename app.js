@@ -2,7 +2,7 @@
 let data = null;
 
 async function loadData() {
-    const res = await fetch('data.json?v=7');
+    const res = await fetch('data.json?v=8');
     if (!res.ok) throw new Error('Не удалось загрузить data.json');
     return res.json();
 }
