@@ -8,9 +8,27 @@ async function loadData() {
 }
 
 // --- Результаты: тест — 1 балл, развёрнутый ответ — 2 балла, таблица — 3 балла ---
+const STORAGE_KEY = 'ethnokod_result_v1';
 let quizScores = {};
 let openScores = {};
 let gameScore = 0;
+
+function saveScores() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ quizScores, openScores, gameScore }));
+    } catch (e) { /* localStorage может быть недоступен */ }
+}
+
+function loadScores() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+            quizScores = saved.quizScores || {};
+            openScores = saved.openScores || {};
+            gameScore = saved.gameScore || 0;
+        }
+    } catch (e) { /* оставляем нулевой результат */ }
+}
 
 function totalScore() {
     const quizPoints = Object.values(quizScores).reduce((a, b) => a + b, 0);
@@ -58,6 +76,7 @@ window.restartQuest = function() {
     quizScores = {};
     openScores = {};
     gameScore = 0;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     currentQuestion = 0;
     currentOpen = 0;
     renderQuiz();
@@ -78,6 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    loadScores();
     renderCards();
     renderQuiz();
     renderOpenQuestions();
@@ -174,6 +194,7 @@ window.checkAnswer = function(btn, isCorrect, questionIndex) {
         btn.classList.add('wrong');
         if (quizScores[questionIndex] === undefined) quizScores[questionIndex] = 0;
     }
+    saveScores();
 };
 
 // --- Экран 3: Развёрнутые вопросы (по одному, ввод без подсказок) ---
@@ -234,6 +255,7 @@ window.checkOpenAnswer = function() {
         feedback.textContent = '✓ Верно! +2 балла';
         feedback.className = 'answer-feedback ok';
         openScores[currentOpen] = 2;
+        saveScores();
     } else {
         feedback.textContent = '✗ Пока неверно, попробуй ещё';
         feedback.className = 'answer-feedback err';
@@ -314,7 +336,7 @@ function renderGame() {
 
                 const filled = Array.from(document.querySelectorAll('.drop-zone'))
                     .filter(z => z.style.borderStyle === 'solid').length;
-                if (filled === data.game.sentences.length) gameScore = 3;
+                if (filled === data.game.sentences.length) { gameScore = 3; saveScores(); }
             } else {
                 // Неправильный ответ (визуальная тряска)
                 zone.style.borderColor = '#ffb3a7';
