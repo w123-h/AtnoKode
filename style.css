@@ -1,5 +1,4 @@
-/* Единый стиль главного окна и интерактивной платформы «Пацан — Элик» */
-
+/* --- Базовые переменные и стили (были утрачены) --- */
 :root {
   --bg: #f4f4f7;
   --gradient: linear-gradient(120deg, #d98c8c 0%, #b70d0d 45%, #7a0f0f 100%);
@@ -7,37 +6,20 @@
   --text-soft: rgba(216, 216, 216, 0.75);
   --accent: #d9541f;
   --accent-border: #833a15;
-  --ok: #8fd6a5;
-  --err: #ffb3a7;
-  --panel: rgba(0, 0, 0, 0.2);
-  --panel-border: rgba(216, 216, 216, 0.28);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 html, body { overflow-x: hidden; }
-
 [hidden] { display: none !important; }
-
-#start-screen, #platform-screen { width: 100%; display: flex; justify-content: center; }
 
 body {
   background-color: var(--bg);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
   font-family: 'Roboto', sans-serif;
-  padding: 40px 20px;
   color: var(--text);
+  min-height: 100vh;
 }
 
-/* Второе окно: тот же красный фон, но без карточки — данные прямо на странице */
-body.page-platform {
-  align-items: flex-start;
-  background: var(--gradient);
-}
-
+/* Стартовое окно */
 .character-card {
   position: relative;
   width: 1000px;
@@ -47,7 +29,6 @@ body.page-platform {
   display: flex;
   align-items: center;
 }
-
 .character-card::before {
   content: '';
   position: absolute;
@@ -57,7 +38,6 @@ body.page-platform {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
   z-index: 0;
 }
-
 .character-image {
   position: absolute;
   left: -40px;
@@ -68,7 +48,6 @@ body.page-platform {
   object-fit: contain;
   object-position: bottom left;
 }
-
 .card-content {
   position: relative;
   z-index: 3;
@@ -80,10 +59,8 @@ body.page-platform {
   flex-direction: column;
   justify-content: center;
 }
-
 .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-.stars { color: var(--text); font-size: 18px; letter-spacing: 2px; margin-left: 10px; }
-
+.stars { color: var(--text); font-size: 18px; letter-spacing: 2px; }
 .project-name {
   font-family: 'Cinzel', serif;
   font-size: 42px;
@@ -92,11 +69,8 @@ body.page-platform {
   letter-spacing: 2px;
   line-height: 1.1;
   margin-bottom: 10px;
-  word-wrap: break-word;
 }
-
 .character-subname { font-size: 20px; color: var(--text); font-weight: 300; margin-bottom: 40px; }
-
 .action-button {
   align-self: flex-end;
   background: var(--accent);
@@ -105,146 +79,258 @@ body.page-platform {
   padding: 12px 40px;
   border-radius: 8px;
   font-size: 16px;
-  font-weight: 400;
   letter-spacing: 2px;
   cursor: pointer;
-  transition: all .3s ease;
   text-transform: uppercase;
-  margin-bottom: 40px;
+  transition: all .3s ease;
 }
-
 .action-button:hover, .action-button:focus-visible {
   background: rgba(255, 255, 255, .2);
   border-color: rgba(255, 255, 255, .6);
-  box-shadow: 0 0 15px rgba(227, 215, 248, .3);
   transform: translateY(-2px);
   outline: none;
 }
 
-.bottom-text {
-  position: absolute;
-  bottom: 30px;
-  right: 40px;
-  font-family: 'Cinzel', serif;
-  font-style: italic;
-  color: var(--text);
-  font-size: 16px;
-  z-index: 3;
-}
-
-/* ---------------- Интерактивная платформа ---------------- */
-
-.platform-page {
+/* --- Стили для новых экранов --- */
+.screen {
   width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 30px 20px 50px;
-  position: relative;
-  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Фон для всех экранов кроме старта */
+.platform-screen {
   background: var(--gradient);
+  align-items: flex-start;
+  padding-top: 40px;
 }
 
-.platform-inner { position: relative; z-index: 3; width: 100%; }
-
-.hero { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 26px; }
-
-.platform-avatar {
-  position: static;
-  height: 150px;
-  width: 150px;
-  object-fit: contain;
-  object-position: center;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, .12);
-  padding: 6px;
-  filter: drop-shadow(8px 6px 18px rgba(0, 0, 0, .35));
-}
-
-.hero .project-name { font-size: 34px; margin-bottom: 6px; }
-.hero .character-subname { margin-bottom: 12px; }
-
-.greeting { max-width: 640px; font-size: 15px; line-height: 1.55; color: var(--text-soft); }
-
-.progress-wrap { margin-bottom: 26px; }
-.progress-wrap p { font-size: 14px; color: var(--text-soft); margin-bottom: 8px; }
-.progress-wrap strong { color: var(--text); }
-.progress-bar { width: 100%; height: 12px; background: rgba(0, 0, 0, .28); border-radius: 999px; overflow: hidden; }
-.progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
-
-.section { margin-bottom: 26px; }
-.section-title { font-family: 'Cinzel', serif; font-size: 22px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
-.hint { font-size: 14px; color: var(--text-soft); margin-bottom: 12px; }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
-.card {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 14px;
-  padding: 14px;
+.container {
+  width: 100%;
+  max-width: 900px;
   color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: transform .12s ease, border-color .2s ease, background .2s ease;
 }
-.card:hover, .card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
-.card.opened { background: rgba(24, 120, 70, .35); border-color: var(--ok); }
-.card h3 { font-size: 16px; margin-bottom: 8px; }
-.card p { font-size: 14px; line-height: 1.45; }
 
-.quiz, .game { display: grid; gap: 14px; }
-.question { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px; padding: 14px; }
-.question h3 { font-size: 16px; margin-bottom: 10px; }
-.options { display: grid; gap: 10px; }
+.title {
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+  text-align: center;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
 
-.btn {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--panel-border);
-  background: rgba(0, 0, 0, .25);
+.subtitle {
+  text-align: center;
+  color: var(--text-soft);
+  margin-bottom: 30px;
+  font-size: 16px;
+}
+
+/* --- Карточки народов --- */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.info-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.info-card h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.info-card .short-text {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.info-card .full-text {
+  display: none;
+  font-size: 14px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  line-height: 1.5;
+}
+
+.info-card.expanded .full-text {
+  display: block;
+}
+
+/* --- Тест и Развернутые вопросы --- */
+.question-box {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.question-box h4 {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.step-hint {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px 15px;
+  border-radius: 8px;
   color: var(--text);
-  font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-}
-.btn:hover, .btn:focus-visible { border-color: var(--accent); background: rgba(217, 84, 31, .18); outline: none; }
-.btn.ok { background: rgba(30, 130, 70, .35); border-color: var(--ok); }
-.btn.err { background: rgba(160, 40, 30, .4); border-color: var(--err); }
-.btn-danger { background: var(--accent); color: #fff; border-color: var(--accent-border); }
-.btn-danger:hover, .btn-danger:focus-visible { background: #b84317; }
-
-.feedback { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
-.feedback.ok-text { color: var(--ok); }
-.feedback.err-text { color: var(--err); }
-
-.map { list-style: none; display: grid; gap: 10px; }
-.map li { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 12px; font-size: 15px; }
-
-.reset-wrap { margin-top: 8px; }
-.finish { margin-top: 22px; padding: 18px; background: rgba(30, 130, 70, .3); border: 1px solid var(--ok); border-radius: 14px; }
-.finish h2 { font-family: 'Cinzel', serif; font-size: 24px; margin-bottom: 8px; }
-.finish p { font-size: 15px; }
-
-@media (max-width: 850px) {
-  body { padding: 20px 14px; }
-  .character-card { width: 100%; height: auto; min-height: 550px; flex-direction: column; justify-content: flex-end; }
-  .character-card::before { border-radius: 24px; }
-  .character-image { left: 50%; transform: translateX(-50%); height: 60%; bottom: auto; top: 10px; object-position: center top; }
-  .card-content { margin-left: 0; padding: 20px; text-align: center; margin-top: 250px; justify-content: flex-start; }
-  .top-bar { justify-content: center; gap: 10px; }
-  .project-name { font-size: 32px; }
-  .action-button { align-self: center; margin-top: 20px; }
-  .bottom-text { position: relative; right: auto; bottom: auto; margin-top: 20px; font-size: 14px; }
-
-  .platform-page { padding: 24px 14px 32px; }
-  .hero { flex-direction: column; text-align: center; }
-  .hero .project-name { font-size: 28px; }
-  .greeting { max-width: 100%; }
-  .section-title { font-size: 19px; }
+  font-size: 15px;
+  transition: 0.2s;
 }
 
-@media (max-width: 360px) {
-  .cards { grid-template-columns: 1fr; }
-  .platform-page { padding: 18px 12px 24px; }
+.option-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.option-btn.correct {
+  background: rgba(30, 130, 70, 0.5);
+  border-color: #8fd6a5;
+}
+
+.option-btn.wrong {
+  background: rgba(160, 40, 30, 0.5);
+  border-color: #ffb3a7;
+}
+
+/* --- Игра с блоками --- */
+.game-area {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 30px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.draggable-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.drag-block {
+  background: var(--accent);
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  border: 1px solid var(--accent-border);
+  font-weight: bold;
+}
+
+.drop-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.drop-zone {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: 0.2s;
+}
+
+.drop-zone.hovered {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--accent);
+}
+
+/* --- Кнопки навигации --- */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #e66a2a;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Мобильная адаптация */
+@media (max-width: 600px) {
+  .title {
+    font-size: 24px;
+  }
+
+  .nav-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .game-area {
+    padding: 15px;
+  }
 }

@@ -1,350 +1,211 @@
-// app.js — логика квеста «Элик знакомит с народами Удмуртии»
-// Данные берём из data.json (содержание отделено от кода, п. 4.6).
-
-// Состояние прогресса. Сохраняется в localStorage (п. 4.6).
-const STORAGE_KEY = "ethnokod_state_v1";
-
-// Начальное состояние. Каждый вызов создаёт НОВЫЕ объекты и массивы:
-// иначе ответы «записываются» в эталон и сброс не очищает их.
-function freshState() {
-  return {
-    openedCards: [],      // id открытых карточек
-    answeredQuiz: {},     // { index: selectedOption }
-    gameDone: false,      // пройдена ли мини-игра
-    mapSeen: false        // просмотрена ли карта
-  };
-}
-
-let state = freshState();
-let data = null;
-
-// Утилита: безопасный вывод текста (п. 4.6 — без innerHTML)
-function setText(el, text) {
-  el.textContent = String(text);
-}
-
-// Загрузка данных из JSON
-async function loadData() {
-  const res = await fetch("data.json");
-  if (!res.ok) throw new Error("Не удалось загрузить data.json");
-  return res.json();
-}
-
-// Загрузка состояния из localStorage
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...freshState(), ...JSON.parse(raw) };
-  } catch (e) {
-    state = freshState();
-  }
-}
-
-// Сохранение состояния
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    // localStorage может быть недоступен — не критично
-  }
-}
-
-// Подсчёт прогресса по реальным действиям (п. 4.6)
-function calcProgress() {
-  if (!data) return { done: 0, total: 1, percent: 0 };
-
-  const totalCards = data.peoples.length;
-  const totalQuiz = data.quiz.length;
-  const total = totalCards + totalQuiz + 1 /* игра */ + 1 /* карта */;
-
-  const doneCards = state.openedCards.length;
-  const doneQuiz = Object.keys(state.answeredQuiz).length;
-  const doneGame = state.gameDone ? 1 : 0;
-  const doneMap = state.mapSeen ? 1 : 0;
-
-  const done = doneCards + doneQuiz + doneGame + doneMap;
-  return { done, total, percent: Math.round((done / total) * 100) };
-}
-
-// Обновление индикатора прогресса
-function renderProgress() {
-  const { done, total, percent } = calcProgress();
-  document.getElementById("progress-text").textContent = `${done} / ${total}`;
-  document.getElementById("progress-fill").style.width = percent + "%";
-  const bar = document.getElementById("progress-bar");
-  bar.setAttribute("aria-valuenow", String(percent));
-
-  // Экран завершения (п. 4.6)
-  const finish = document.getElementById("finish");
-  finish.hidden = done < total;
-}
-
-// Рендер карточек народов
-function renderCards() {
-  const wrap = document.getElementById("cards");
-  wrap.textContent = ""; // очистка без innerHTML
-
-  data.peoples.forEach((p) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "card" + (state.openedCards.includes(p.id) ? " opened" : "");
-    btn.setAttribute("aria-pressed", state.openedCards.includes(p.id) ? "true" : "false");
-
-    const h3 = document.createElement("h3");
-    setText(h3, `${p.emoji} ${p.name}`);
-
-    const pFact = document.createElement("p");
-    // Открытую карточку показываем сразу, закрытую — как «нажми»
-    setText(pFact, state.openedCards.includes(p.id) ? p.fact : "Нажми, чтобы открыть факт");
-
-    btn.appendChild(h3);
-    btn.appendChild(pFact);
-
-    // Клик и клавиатура работают одинаково (кнопка — доступно)
-    btn.addEventListener("click", () => {
-      if (!state.openedCards.includes(p.id)) {
-        state.openedCards.push(p.id);
-        saveState();
-        renderCards();
-        renderProgress();
-      }
-    });
-
-    wrap.appendChild(btn);
-  });
-}
-
-// Рендер теста
-function renderQuiz() {
-  const wrap = document.getElementById("quiz");
-  wrap.textContent = "";
-
-  data.quiz.forEach((q, qi) => {
-    const box = document.createElement("div");
-    box.className = "question";
-
-    const h3 = document.createElement("h3");
-    setText(h3, `Вопрос ${qi + 1}. ${q.question}`);
-    box.appendChild(h3);
-
-    const opts = document.createElement("div");
-    opts.className = "options";
-
-    const selected = state.answeredQuiz[qi];
-
-    q.options.forEach((opt, oi) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn";
-      setText(btn, opt);
-
-      if (selected !== undefined) {
-        // Подсветка + текстовая метка: результат доступен не только цветом
-        if (oi === q.answer) {
-          btn.classList.add("ok");
-          btn.setAttribute("aria-label", `${opt} — правильный ответ`);
-        } else if (oi === selected) {
-          btn.classList.add("err");
-          btn.setAttribute("aria-label", `${opt} — неправильный ответ`);
-        }
-        btn.disabled = true;
-      }
-
-      btn.addEventListener("click", () => {
-        state.answeredQuiz[qi] = oi;
-        saveState();
-        renderQuiz();
-        renderProgress();
-      });
-
-      opts.appendChild(btn);
-    });
-
-    box.appendChild(opts);
-
-    if (selected !== undefined) {
-      const feedback = document.createElement("p");
-      feedback.className = "feedback";
-      feedback.setAttribute("role", "status");
-      if (selected === q.answer) {
-        feedback.classList.add("ok-text");
-        setText(feedback, "✓ Верно!");
-      } else {
-        feedback.classList.add("err-text");
-        setText(feedback, `✘ Неверно. Правильный ответ: ${q.options[q.answer]}`);
-      }
-      box.appendChild(feedback);
+// Данные квеста (встроены для удобства)
+const data = {
+    peoples: [
+        { id: 1, name: "Удмурты", short: "Коренной народ Удмуртии.", full: "Удмурты — коренной народ. Традиционный музыкальный инструмент — крезь (гусли)." },
+        { id: 2, name: "Русские", short: "Живут повсеместно.", full: "Русские проживают в Удмуртии повсеместно. Один из символов — гармонь." },
+        { id: 3, name: "Татары", short: "Второй по численности народ.", full: "Татары — второй по численности народ. Праздник Сабантуй отмечают после весенних работ." },
+        { id: 4, name: "Марийцы", short: "Живут на юге республики.", full: "Марийцы живут на юге Удмуртии. У них богатые традиции песен и обрядов." }
+    ],
+    quiz: [
+        { q: "Как называется традиционный удмуртский инструмент?", a: ["Крезь", "Балалайка", "Курай"], correct: 0 },
+        { q: "Какой праздник плуга отмечают татары?", a: ["Масленица", "Сабантуй", "Гырон быдтон"], correct: 1 },
+        { q: "Сколько народов в этом квесте?", a: ["2", "4", "6"], correct: 1 },
+        { q: "Кто главный герой?", a: ["Элик", "Иван", "Айгуль"], correct: 0 },
+        { q: "Что важно для марийской культуры?", a: ["Только спорт", "Кино", "Песни и обряды"], correct: 2 }
+    ],
+    openQuestions: [
+        { q: "Назови коренной народ Удмуртии.", a: "Удмурты" },
+        { q: "Какой инструмент является символом русских?", a: "Гармонь" },
+        { q: "Что такое Сабантуй?", a: "Праздник плуга" },
+        { q: "Где живут марийцы в Удмуртии?", a: "На юге" },
+        { q: "Как зовут проводника квеста?", a: "Элик" }
+    ],
+    game: {
+        sentences: [
+            { text: "Традиционный удмуртский инструмент называется", answer: "крезь" },
+            { text: "Русские народные праздники не обходятся без", answer: "гармонь" },
+            { text: "Татарский праздник плуга — это", answer: "сабантуй" }
+        ],
+        blocks: ["крезь", "гармонь", "сабантуй", "балалайка"]
     }
+};
 
-    wrap.appendChild(box);
-  });
+// --- Переключение экранов ---
+function goToScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.hidden = true);
+    const target = document.getElementById(screenId);
+    if (target) {
+        target.hidden = false;
+        window.scrollTo(0, 0);
+    }
 }
 
-// Рендер мини-игры «Собери факты»
-function renderGame() {
-  const wrap = document.getElementById("game");
-  wrap.textContent = "";
+// --- Инициализация экранов ---
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('start-btn').addEventListener('click', () => goToScreen('screen-1'));
+    
+    renderCards();
+    renderQuiz();
+    renderOpenQuestions();
+    renderGame();
+});
 
-  if (state.gameDone) {
-    const p = document.createElement("p");
-    p.className = "feedback ok-text";
-    p.setAttribute("role", "status");
-    setText(p, "✅ Мини-игра пройдена! Отличная работа.");
-    wrap.appendChild(p);
-    return;
-  }
+// --- Экран 1: Карточки ---
+function renderCards() {
+    const container = document.getElementById('cards-container');
+    container.innerHTML = '';
+    
+    data.peoples.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'info-card';
+        card.innerHTML = `
+            <h3>${p.name}</h3>
+            <p class="short-text">${p.short}</p>
+            <p class="full-text">${p.full}</p>
+        `;
+        card.addEventListener('click', () => {
+            card.classList.toggle('expanded');
+        });
+        container.appendChild(card);
+    });
+}
 
-  // Вопрос мини-игры хранится в data.json (содержание отделено от кода)
-  const g = data.game;
-  const box = document.createElement("div");
-  box.className = "question";
+// --- Экран 2: Тест (по одному вопросу на странице) ---
+let currentQuestion = 0;
 
-  const h3 = document.createElement("h3");
-  setText(h3, g.question);
-  box.appendChild(h3);
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
 
-  const opts = document.createElement("div");
-  opts.className = "options";
+    const item = data.quiz[currentQuestion];
+    const box = document.createElement('div');
+    box.className = 'question-box';
 
-  const feedback = document.createElement("p");
-  feedback.className = "feedback";
-  feedback.setAttribute("role", "status");
-
-  g.options.forEach((opt, oi) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn";
-    setText(btn, opt);
-
-    btn.addEventListener("click", () => {
-      if (oi === g.answer) {
-        state.gameDone = true;
-        saveState();
-        renderGame();
-        renderProgress();
-      } else {
-        btn.classList.add("err");
-        btn.disabled = true;
-        btn.setAttribute("aria-label", `${opt} — неправильный ответ`);
-        feedback.classList.add("err-text");
-        setText(feedback, "✘ Неверно. Попробуй другой вариант.");
-      }
+    let optionsHtml = '';
+    item.a.forEach((opt, optIndex) => {
+        optionsHtml += `<button class="option-btn" onclick="checkAnswer(this, ${optIndex === item.correct})">${opt}</button>`;
     });
 
-    opts.appendChild(btn);
-  });
+    box.innerHTML = `
+        <h4>${currentQuestion + 1} / ${data.quiz.length}. ${item.q}</h4>
+        <div class="options-list">${optionsHtml}</div>
+        <p class="step-hint">Выбери один вариант ответа</p>
+    `;
+    container.appendChild(box);
 
-  box.appendChild(opts);
-  box.appendChild(feedback);
-  wrap.appendChild(box);
+    const back = document.getElementById('quiz-back');
+    const next = document.getElementById('quiz-next');
+    if (back) back.textContent = currentQuestion === 0 ? 'Назад' : 'Предыдущий';
+    if (next) next.textContent = currentQuestion === data.quiz.length - 1 ? 'Завершить' : 'Далее';
 }
 
-// Рендер карты народов
-function renderMap() {
-  const wrap = document.getElementById("map");
-  wrap.textContent = "";
+window.prevQuestion = function() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuiz();
+    } else {
+        goToScreen('screen-1');
+    }
+};
 
-  data.peoples.forEach((p) => {
-    const li = document.createElement("li");
-    setText(li, `${p.emoji} ${p.name}`);
-    wrap.appendChild(li);
-  });
+window.nextQuestion = function() {
+    if (currentQuestion < data.quiz.length - 1) {
+        currentQuestion++;
+        renderQuiz();
+    } else {
+        goToScreen('screen-3');
+    }
+};
+
+// Проверка ответа в тесте
+window.checkAnswer = function(btn, isCorrect) {
+    // Сбрасываем стили у всех кнопок в этом вопросе
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.option-btn').forEach(b => {
+        b.classList.remove('correct', 'wrong');
+    });
+    
+    if (isCorrect) {
+        btn.classList.add('correct');
+    } else {
+        btn.classList.add('wrong');
+    }
+};
+
+// --- Экран 3: Развернутые вопросы ---
+function renderOpenQuestions() {
+    const container = document.getElementById('open-questions-container');
+    container.innerHTML = '';
+
+    data.openQuestions.forEach((item, index) => {
+        const box = document.createElement('div');
+        box.className = 'question-box';
+        box.innerHTML = `
+            <h4>${index + 1}. ${item.q}</h4>
+            <p style="font-size: 14px; color: #ffb3a7; margin-top: 10px;">Подсказка: ${item.a}</p>
+        `;
+        container.appendChild(box);
+    });
 }
 
-// Карта считается пройденной только когда пользователь её реально увидел
-let mapObserver = null;
+// --- Экран 4: Игра с блоками (Drag and Drop) ---
+function renderGame() {
+    const container = document.getElementById('game-container');
+    container.innerHTML = `
+        <div class="draggable-blocks" id="blocks-pool">
+            ${data.game.blocks.map(b => `<div class="drag-block" draggable="true" id="block-${b}">${b}</div>`).join('')}
+        </div>
+        <div class="drop-zones" id="drop-zones">
+            ${data.game.sentences.map((s, i) => `
+                <div class="drop-zone" data-answer="${s.answer}">
+                    <span>${s.text} <strong>...</strong></span>
+                </div>
+            `).join('')}
+        </div>
+    `;
 
-function markMapSeen() {
-  if (state.mapSeen) return;
-  state.mapSeen = true;
-  saveState();
-  renderProgress();
-}
+    // Настройка Drag-and-Drop
+    const blocks = document.querySelectorAll('.drag-block');
+    const zones = document.querySelectorAll('.drop-zone');
 
-function armMapWatcher() {
-  if (mapObserver) {
-    mapObserver.disconnect();
-    mapObserver = null;
-  }
-  if (state.mapSeen) return;
+    blocks.forEach(block => {
+        block.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', block.id);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+    });
 
-  const mapEl = document.getElementById("map");
-  if ("IntersectionObserver" in window) {
-    mapObserver = new IntersectionObserver((entries, observer) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        mapObserver = null;
-        markMapSeen();
-      }
-    }, { threshold: 0.3 });
-    mapObserver.observe(mapEl);
-  } else {
-    // Старые браузеры: считаем просмотром клик по карте
-    mapEl.addEventListener("click", markMapSeen, { once: true });
-  }
-}
+    zones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+            e.preventDefault(); // Разрешаем дроп
+            zone.classList.add('hovered');
+        });
+        
+        zone.addEventListener('dragleave', () => {
+            zone.classList.remove('hovered');
+        });
 
-// Кнопка «Начать заново» (п. 4.6)
-function bindReset() {
-  document.getElementById("reset-btn").addEventListener("click", () => {
-    state = freshState();
-    saveState();
-    renderAll();
-  });
-}
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('hovered');
+            
+            const blockId = e.dataTransfer.getData('text/plain');
+            const draggedBlock = document.getElementById(blockId);
+            const correctAnswer = zone.getAttribute('data-answer');
+            const blockText = draggedBlock.textContent;
 
-// Полный рендер
-function renderAll() {
-  renderCards();
-  renderQuiz();
-  renderGame();
-  renderMap();
-  renderProgress();
-  armMapWatcher();
-}
-
-// Точка входа
-async function init() {
-  loadState();
-  try {
-    data = await loadData();
-  } catch (e) {
-    document.getElementById("greeting").textContent =
-      "Ошибка загрузки данных. Откройте проект через локальный сервер (например, python -m http.server).";
-    return;
-  }
-
-  // Приветствие от Элика
-  document.getElementById("greeting").textContent = data.character.greeting;
-
-  bindReset();
-  renderAll();
-}
-
-// Переключение экранов внутри одной страницы
-function showScreen(which) {
-  const start = document.getElementById("start-screen");
-  const platform = document.getElementById("platform-screen");
-  if (!start || !platform) return;
-
-  const isPlatform = which === "platform";
-  start.hidden = isPlatform;
-  platform.hidden = !isPlatform;
-  document.body.classList.toggle("page-platform", isPlatform);
-
-  if (isPlatform) {
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
-
-const startButton = document.getElementById("start-btn");
-if (startButton) startButton.addEventListener("click", () => showScreen("platform"));
-
-const menuButton = document.getElementById("menu-btn");
-if (menuButton) menuButton.addEventListener("click", () => showScreen("start"));
-
-// Квест инициализируется один раз при загрузке страницы
-if (document.getElementById("cards")) {
-  init();
+            if (blockText === correctAnswer) {
+                // Правильный ответ
+                zone.innerHTML = `<span>${zone.querySelector('span').innerHTML.replace('...', `<strong style="color: #8fd6a5;">${blockText}</strong>`)}</span>`;
+                draggedBlock.remove(); // Убираем блок из пула
+                zone.style.borderStyle = 'solid';
+                zone.style.borderColor = '#8fd6a5';
+                zone.style.background = 'rgba(30, 130, 70, 0.2)';
+            } else {
+                // Неправильный ответ (визуальная тряска)
+                zone.style.borderColor = '#ffb3a7';
+                setTimeout(() => { zone.style.borderColor = 'rgba(255, 255, 255, 0.3)'; }, 500);
+            }
+        });
+    });
 }
