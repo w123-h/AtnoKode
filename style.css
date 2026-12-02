@@ -6,6 +6,7 @@
   --text-soft: rgba(216, 216, 216, 0.75);
   --accent: #d9541f;
   --accent-border: #833a15;
+  --err: #ffb3a7;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -193,6 +194,53 @@ body {
   font-size: 13px;
   color: var(--text-soft);
 }
+
+/* --- Полоса прогресса над вопросами --- */
+.progress-wrap { margin-bottom: 24px; }
+.progress-wrap p { font-size: 14px; color: var(--text-soft); margin-bottom: 8px; }
+.progress-wrap strong { color: var(--text); }
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: rgba(0, 0, 0, .3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .3s ease;
+}
+
+/* --- Ответы с вводом (без подсказок) --- */
+.answer-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.answer-input {
+  flex: 1 1 260px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  background: rgba(0, 0, 0, .25);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.answer-input:focus { outline: none; border-color: var(--accent); }
+.answer-input::placeholder { color: rgba(216, 216, 216, .55); }
+.check-btn {
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.check-btn:hover { background: #e66a2a; }
+.answer-feedback { margin-top: 12px; font-size: 14px; min-height: 20px; }
+.answer-feedback.ok { color: #a8e6bc; }
+.answer-feedback.err { color: var(--err, #ffb3a7); }
 
 .options-list {
   display: flex;

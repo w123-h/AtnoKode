@@ -7,18 +7,18 @@ const data = {
         { id: 4, name: "Марийцы", short: "Живут на юге республики.", full: "Марийцы живут на юге Удмуртии. У них богатые традиции песен и обрядов." }
     ],
     quiz: [
-        { q: "Как называется традиционный удмуртский инструмент?", a: ["Крезь", "Балалайка", "Курай"], correct: 0 },
-        { q: "Какой праздник плуга отмечают татары?", a: ["Масленица", "Сабантуй", "Гырон быдтон"], correct: 1 },
-        { q: "Сколько народов в этом квесте?", a: ["2", "4", "6"], correct: 1 },
-        { q: "Кто главный герой?", a: ["Элик", "Иван", "Айгуль"], correct: 0 },
-        { q: "Что важно для марийской культуры?", a: ["Только спорт", "Кино", "Песни и обряды"], correct: 2 }
+        { q: "Крезь — традиционный удмуртский инструмент. К какому типу он относится?", a: ["Ударный", "Духовой", "Струнный щипковый (гусли)", "Смычковый"], correct: 2 },
+        { q: "Что обозначает удмуртский праздник «Гырон быдтон»?", a: ["Праздник плуга у татар", "Окончание полевых работ", "Русская масленица", "День города"], correct: 1 },
+        { q: "Какой народ, кроме русских и удмуртов, — один из самых крупных в Удмуртии?", a: ["Марийцы", "Татары", "Чуваши", "Казахи"], correct: 1 },
+        { q: "Какой инструмент часто звучит на русских народных праздниках?", a: ["Курай", "Крезь", "Гармонь", "Варган"], correct: 2 },
+        { q: "Что важно для марийской культурной традиции?", a: ["Только кино", "Песни, обряды и почитание природы", "Только спорт", "Только фотография"], correct: 1 }
     ],
     openQuestions: [
-        { q: "Назови коренной народ Удмуртии.", a: "Удмурты" },
-        { q: "Какой инструмент является символом русских?", a: "Гармонь" },
-        { q: "Что такое Сабантуй?", a: "Праздник плуга" },
-        { q: "Где живут марийцы в Удмуртии?", a: "На юге" },
-        { q: "Как зовут проводника квеста?", a: "Элик" }
+        { q: "Назови коренной народ Удмуртии.", a: "удмурты" },
+        { q: "Как называется струнный щипковый инструмент удмуртов?", a: "крезь" },
+        { q: "Как именуется татарский праздник плуга?", a: "сабантуй" },
+        { q: "В какой части Удмуртии живут марийцы?", a: "на юге" },
+        { q: "Как зовут подростка-проводника квеста?", a: "элик" }
     ],
     game: {
         sentences: [
@@ -97,6 +97,14 @@ function renderQuiz() {
     const next = document.getElementById('quiz-next');
     if (back) back.textContent = currentQuestion === 0 ? 'Назад' : 'Предыдущий';
     if (next) next.textContent = currentQuestion === data.quiz.length - 1 ? 'Завершить' : 'Далее';
+
+    const percent = Math.round(((currentQuestion + 1) / data.quiz.length) * 100);
+    const label = document.getElementById('quiz-progress-text');
+    const fill = document.getElementById('quiz-progress-fill');
+    const bar = document.getElementById('quiz-progress-bar');
+    if (label) label.textContent = `${currentQuestion + 1} / ${data.quiz.length}`;
+    if (fill) fill.style.width = percent + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(percent));
 }
 
 window.prevQuestion = function() {
@@ -132,21 +140,82 @@ window.checkAnswer = function(btn, isCorrect) {
     }
 };
 
-// --- Экран 3: Развернутые вопросы ---
+// --- Экран 3: Развёрнутые вопросы (по одному, ввод без подсказок) ---
+let currentOpen = 0;
+
 function renderOpenQuestions() {
     const container = document.getElementById('open-questions-container');
     container.innerHTML = '';
 
-    data.openQuestions.forEach((item, index) => {
-        const box = document.createElement('div');
-        box.className = 'question-box';
-        box.innerHTML = `
-            <h4>${index + 1}. ${item.q}</h4>
-            <p style="font-size: 14px; color: #ffb3a7; margin-top: 10px;">Подсказка: ${item.a}</p>
-        `;
-        container.appendChild(box);
+    const item = data.openQuestions[currentOpen];
+    const box = document.createElement('div');
+    box.className = 'question-box';
+    box.innerHTML = `
+        <h4>${currentOpen + 1} / ${data.openQuestions.length}. ${item.q}</h4>
+        <div class="answer-row">
+            <input type="text" id="open-answer" class="answer-input" placeholder="Введи свой ответ" autocomplete="off">
+            <button type="button" class="check-btn" onclick="checkOpenAnswer()">Проверить</button>
+        </div>
+        <p id="open-feedback" class="answer-feedback" role="status"></p>
+    `;
+    container.appendChild(box);
+
+    const input = document.getElementById('open-answer');
+    if (input) input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkOpenAnswer();
     });
+
+    const back = document.getElementById('open-back');
+    const next = document.getElementById('open-next');
+    if (back) back.textContent = currentOpen === 0 ? 'Назад' : 'Предыдущий';
+    if (next) next.textContent = currentOpen === data.openQuestions.length - 1 ? 'Завершить' : 'Далее';
+
+    const percent = Math.round(((currentOpen + 1) / data.openQuestions.length) * 100);
+    const label = document.getElementById('open-progress-text');
+    const fill = document.getElementById('open-progress-fill');
+    const bar = document.getElementById('open-progress-bar');
+    if (label) label.textContent = `${currentOpen + 1} / ${data.openQuestions.length}`;
+    if (fill) fill.style.width = percent + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(percent));
 }
+
+window.checkOpenAnswer = function() {
+    const input = document.getElementById('open-answer');
+    const feedback = document.getElementById('open-feedback');
+    if (!input || !feedback) return;
+    const given = input.value.trim().toLowerCase();
+    if (!given) {
+        feedback.textContent = 'Введи ответ';
+        feedback.className = 'answer-feedback';
+        return;
+    }
+    const correct = data.openQuestions[currentOpen].a.toLowerCase();
+    if (given === correct || given.replace(/ё/g, 'е') === correct.replace(/ё/g, 'е')) {
+        feedback.textContent = '✓ Верно!';
+        feedback.className = 'answer-feedback ok';
+    } else {
+        feedback.textContent = '✗ Пока неверно, попробуй ещё';
+        feedback.className = 'answer-feedback err';
+    }
+};
+
+window.prevOpenQuestion = function() {
+    if (currentOpen > 0) {
+        currentOpen--;
+        renderOpenQuestions();
+    } else {
+        goToScreen('screen-2');
+    }
+};
+
+window.nextOpenQuestion = function() {
+    if (currentOpen < data.openQuestions.length - 1) {
+        currentOpen++;
+        renderOpenQuestions();
+    } else {
+        goToScreen('screen-4');
+    }
+};
 
 // --- Экран 4: Игра с блоками (Drag and Drop) ---
 function renderGame() {

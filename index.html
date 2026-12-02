@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -45,6 +45,12 @@
     <div id="screen-2" class="screen platform-screen" hidden>
         <div class="container">
             <h2 class="title">Тест: Проверь себя</h2>
+            <div class="progress-wrap">
+                <p>Вопрос <strong id="quiz-progress-text">1 / 5</strong></p>
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quiz-progress-bar">
+                    <div class="progress-fill" id="quiz-progress-fill"></div>
+                </div>
+            </div>
             <div id="quiz-container">
                 <!-- Вопрос генерируется через JS -->
             </div>
@@ -59,13 +65,19 @@
     <div id="screen-3" class="screen platform-screen" hidden>
         <div class="container">
             <h2 class="title">Подумай и ответь</h2>
-            <p class="subtitle">Ответы можно найти в карточках на первом экране</p>
+            <p class="subtitle">Введи свой ответ — подсказок не будет</p>
+            <div class="progress-wrap">
+                <p>Вопрос <strong id="open-progress-text">1 / 5</strong></p>
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="open-progress-bar">
+                    <div class="progress-fill" id="open-progress-fill"></div>
+                </div>
+            </div>
             <div id="open-questions-container">
-                <!-- Вопросы генерируются через JS -->
+                <!-- Вопрос генерируется через JS -->
             </div>
             <div class="nav-buttons">
-                <button class="btn btn-secondary" onclick="goToScreen('screen-2')">Назад</button>
-                <button class="btn btn-primary" onclick="goToScreen('screen-4')">Далее</button>
+                <button class="btn btn-secondary" id="open-back" onclick="prevOpenQuestion()">Назад</button>
+                <button class="btn btn-primary" id="open-next" onclick="nextOpenQuestion()">Далее</button>
             </div>
         </div>
     </div>
