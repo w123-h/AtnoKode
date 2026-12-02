@@ -2,7 +2,7 @@
 let data = null;
 
 async function loadData() {
-    const res = await fetch('data.json?v=6');
+    const res = await fetch('data.json?v=7');
     if (!res.ok) throw new Error('Не удалось загрузить data.json');
     return res.json();
 }
@@ -225,8 +225,12 @@ window.checkOpenAnswer = function() {
         feedback.className = 'answer-feedback';
         return;
     }
-    const correct = data.openQuestions[currentOpen].a.toLowerCase();
-    if (given === correct || given.replace(/ё/g, 'е') === correct.replace(/ё/g, 'е')) {
+    const correct = data.openQuestions[currentOpen].a;
+    const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/[.,!?]/g, '').trim();
+    const g = norm(given);
+    const c = norm(correct);
+    const ok = g === c || (g.length >= 3 && (c.includes(g) || g.includes(c)));
+    if (ok) {
         feedback.textContent = '✓ Верно! +2 балла';
         feedback.className = 'answer-feedback ok';
         openScores[currentOpen] = 2;
