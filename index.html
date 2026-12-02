@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -27,6 +27,10 @@
     <!-- ЭКРАН 1: КАРТОЧКИ НАРОДОВ -->
     <div id="screen-1" class="screen platform-screen" hidden>
         <div class="container">
+            <div class="screen-head">
+                <img src="Элик.png" alt="Элик" class="screen-avatar">
+                <span>С тобой Элик</span>
+            </div>
             <h2 class="title">Народы Удмуртии</h2>
             <p class="subtitle">Нажми на карточку, чтобы узнать больше</p>
             
@@ -44,6 +48,10 @@
     <!-- ЭКРАН 2: ТЕСТ (5 вопросов) -->
     <div id="screen-2" class="screen platform-screen" hidden>
         <div class="container">
+            <div class="screen-head">
+                <img src="Элик.png" alt="Элик" class="screen-avatar">
+                <span>С тобой Элик</span>
+            </div>
             <h2 class="title">Тест: Проверь себя</h2>
             <div class="progress-wrap">
                 <p>Вопрос <strong id="quiz-progress-text">1 / 5</strong></p>
@@ -64,6 +72,10 @@
     <!-- ЭКРАН 3: РАЗВЕРНУТЫЕ ВОПРОСЫ (5 вопросов) -->
     <div id="screen-3" class="screen platform-screen" hidden>
         <div class="container">
+            <div class="screen-head">
+                <img src="Элик.png" alt="Элик" class="screen-avatar">
+                <span>С тобой Элик</span>
+            </div>
             <h2 class="title">Подумай и ответь</h2>
             <p class="subtitle">Введи свой ответ — подсказок не будет</p>
             <div class="progress-wrap">
@@ -85,6 +97,10 @@
     <!-- ЭКРАН 4: ИГРА С БЛОКАМИ -->
     <div id="screen-4" class="screen platform-screen" hidden>
         <div class="container">
+            <div class="screen-head">
+                <img src="Элик.png" alt="Элик" class="screen-avatar">
+                <span>С тобой Элик</span>
+            </div>
             <h2 class="title">Мини-игра: Собери факт</h2>
             <p class="subtitle">Перетащи правильные блоки в нужные места</p>
             
@@ -94,11 +110,33 @@
 
             <div class="nav-buttons">
                 <button class="btn btn-secondary" onclick="goToScreen('screen-3')">Назад</button>
-                <button class="btn btn-primary" onclick="goToScreen('start')">В меню</button>
+                <button class="btn btn-primary" onclick="goToScreen('screen-5')">Результат</button>
             </div>
         </div>
     </div>
 
-    <script src="app.js?v=4"></script>
+    <!-- ЭКРАН 5: РЕЗУЛЬТАТ -->
+    <div id="screen-5" class="screen platform-screen" hidden>
+        <div class="container result-container">
+            <div class="screen-head">
+                <img src="Элик.png" alt="Элик" class="screen-avatar">
+                <span>С тобой Элик</span>
+            </div>
+            <h2 class="title">Твой результат</h2>
+            <div class="stars-result" id="result-stars"></div>
+            <p class="result-score">Ты набрал <strong id="result-total">0 / 18</strong> баллов</p>
+            <div class="score-breakdown">
+                <div>Тестовые вопросы (по 1 баллу): <strong id="result-quiz">0 / 5</strong></div>
+                <div>Развёрнутые ответы (по 2 балла): <strong id="result-open">0 / 10</strong></div>
+                <div>Таблица (3 балла): <strong id="result-game">0 / 3</strong></div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToScreen('screen-4')">Назад</button>
+                <button class="btn btn-primary" onclick="restartQuest()">Начать заново</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=5"></script>
 </body>
 </html>

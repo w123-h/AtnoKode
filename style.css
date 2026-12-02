@@ -130,6 +130,48 @@ body {
   font-size: 16px;
 }
 
+/* --- Элик на каждом экране --- */
+.screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+.screen-avatar {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .12);
+  padding: 4px;
+}
+
+/* --- Экран результата --- */
+.stars-result {
+  text-align: center;
+  font-size: 48px;
+  letter-spacing: 6px;
+  margin: 10px 0 16px;
+}
+.stars-result .star { color: rgba(255, 255, 255, .28); }
+.stars-result .star.yellow { color: #ffd84d; }
+.result-score { text-align: center; font-size: 20px; margin-bottom: 18px; }
+.result-score strong { color: #ffd84d; }
+.score-breakdown {
+  background: rgba(0, 0, 0, .22);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.score-breakdown div { display: flex; justify-content: space-between; gap: 14px; font-size: 15px; }
+.score-breakdown strong { color: var(--text); white-space: nowrap; }
+
 /* --- Карточки народов --- */
 .cards-grid {
   display: grid;
